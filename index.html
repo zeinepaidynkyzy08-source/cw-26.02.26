@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        body{
+            padding: 20px;
+        }
+        input{
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+        .job{
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+        }
+        .job h3{
+            margin: 0;
+        }
+        .job a{
+            color: blue;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <h2>Job Search</h2>
+    <input type="text" placeholder="Search job title..." onkeyup="searchJobs(this.value)">
+
+    <div id="jobs"></div>
+</body>
+<script>
+    async function fetchJobs() {
+        let response = await fetch("https://www.arbeitnow.com/api/job-board-api");
+        let data = await response.json();
+        return data.data;
+    }
+
+    let allJobs = [];
+
+    fetchJobs().then(jobs => {
+        allJobs = jobs;
+        showJobs(jobs);
+    });
+
+    function showJobs(jobs){
+        let jobsDiv = document.getElementById("jobs");
+        jobsDiv.innerHTML = "";
+
+        for (let job of jobs) {
+            let div = document.createElement("div");
+            div.className = "job";
+
+            let title = document.createElement("h3");
+            title.innerText = job.title;
+
+            let company = document.createElement("p");
+            company.innerText = "Company: " + job.company;
+
+            let location = document.createElement("p");
+            location.innerText = "Location: " + job.location;
+
+            let link = document.createElement("a");
+            link.href = job.url;
+            link.target = "_blank";
+            link.innerText = "View Job";
+
+            div.appendChild(title);
+            div.appendChild(company);
+            div.appendChild(location);
+            div.appendChild(link);
+
+            jobsDiv.appendChild(div);
+        }
+    }
+
+    function searchJobs(query){
+        let filtered = allJobs.filter(job =>
+            job.title.toLowerCase().includes(query.toLowerCase())
+        );
+        showJobs(filtered);
+    }
+</script>
+</html>
+
+
+ <!-- https://www.arbeitnow.com/api/job-board-api -->
